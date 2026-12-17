@@ -63,10 +63,19 @@ const paginationValidator = [
 // ==================================================
 const requestRenewalValidator = [
   body("paymentReference")
-    .notEmpty()
-    .withMessage("Payment reference is required")
+    .optional()
     .isString()
     .withMessage("Payment reference must be a string"),
+  body().custom((_, { req }) => {
+    if (
+      !req.file &&
+      !req.body?.paymentReference &&
+      !req.body?.receiptUrl
+    ) {
+      throw new Error("Payment receipt file or reference is required");
+    }
+    return true;
+  }),
 ];
 
 // ==================================================

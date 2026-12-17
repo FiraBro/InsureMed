@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { adminService } from "@/services/adminService";
 import {
   Select,
   SelectTrigger,
@@ -14,6 +16,17 @@ export default function PaymentStep({
   handleFileChange,
   plan,
 }) {
+  const { data: settings, isLoading: settingsLoading } = useQuery({
+    queryKey: ["settings"],
+    queryFn: adminService.getSettings,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  const hasBankDetails =
+    Boolean(settings?.bankAccountName?.trim()) &&
+    Boolean(settings?.bankAccountNumber?.trim());
+
   return (
     <div className="space-y-6">
       <div>
@@ -44,19 +57,38 @@ export default function PaymentStep({
             Please transfer the total premium to the account below and upload a
             screenshot as proof.
           </p>
-          <div className="bg-white p-4 rounded-lg border border-gray-200">
-            <p>
-              <span className="font-semibold">Bank:</span> ABC Bank
-            </p>
-            <p>
-              <span className="font-semibold">Account Name:</span> XYZ Insurance
-            </p>
-            <p>
-              <span className="font-semibold">Account Number:</span> 1234567890
-            </p>
-            <p>
-              <span className="font-semibold">Branch:</span> Main Branch
-            </p>
+          <div className="bg-white p-4 rounded-lg border border-gray-200 space-y-1">
+            {settingsLoading ? (
+              <p className="text-sm text-gray-500">Loading bank details...</p>
+            ) : !hasBankDetails ? (
+              <p className="text-sm text-amber-700">
+                Bank account details have not been configured by the
+                administrator yet. Please contact support before transferring.
+              </p>
+            ) : (
+              <>
+                {settings?.bankName && (
+                  <p>
+                    <span className="font-semibold">Bank:</span>{" "}
+                    {settings.bankName}
+                  </p>
+                )}
+                <p>
+                  <span className="font-semibold">Account Name:</span>{" "}
+                  {settings.bankAccountName}
+                </p>
+                <p>
+                  <span className="font-semibold">Account Number:</span>{" "}
+                  {settings.bankAccountNumber}
+                </p>
+                {settings?.bankBranch && (
+                  <p>
+                    <span className="font-semibold">Branch:</span>{" "}
+                    {settings.bankBranch}
+                  </p>
+                )}
+              </>
+            )}
             <p>
               <span className="font-semibold">Amount:</span> ETB {plan.premium}
             </p>

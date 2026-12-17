@@ -28,17 +28,23 @@ export const getMyPolicies = catchAsync(async (req, res) => {
 // USER: REQUEST POLICY RENEWAL
 // ==================================================
 export const requestPolicyRenewal = catchAsync(async (req, res) => {
-  const { paymentReference } = req.body;
+  const { paymentReference, receiptUrl: bodyReceiptUrl } = req.body || {};
+  const receiptUrl = req.file
+    ? `uploads/${req.file.filename}`
+    : bodyReceiptUrl;
 
   const result = await policyService.requestRenewal(
     req.params.id,
     req.user.id,
-    paymentReference
+    {
+      paymentReference: paymentReference || receiptUrl,
+      receiptUrl,
+    }
   );
 
   // AUTOMATION: Notify user that renewal request is being processed
   await NotificationService.trigger("RENEWAL_REQUESTED", req.user.id, {
-    policyNumber: result.policyNumber || result._id,
+    policyNumber: result.policyNumber || req.params.id,
     amount: result.premiumAmount,
   });
 
@@ -53,18 +59,15 @@ export const requestPolicyRenewal = catchAsync(async (req, res) => {
 // ADMIN: APPROVE POLICY RENEWAL
 // ==================================================
 export const approvePolicyRenewal = catchAsync(async (req, res) => {
-  const { newEndDate } = req.body;
-
-  const policy = await policyService.renewPolicy(
+  const policy = await policyService.approveRenewal(
     req.params.id,
-    newEndDate,
     req.user.id
   );
 
   // AUTOMATION: Notify user that their policy is officially extended
   await NotificationService.trigger("POLICY_RENEWED", policy.userId, {
     policyNumber: policy.policyNumber,
-    endDate: newEndDate,
+    endDate: policy.currentPeriodEnd || policy.endDate,
   });
 
   res.status(200).json({

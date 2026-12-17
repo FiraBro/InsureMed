@@ -6,6 +6,10 @@ import {
   FiPercent,
   FiPower,
   FiLoader,
+  FiCreditCard,
+  FiUser,
+  FiHash,
+  FiMapPin,
 } from "react-icons/fi";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -76,6 +80,99 @@ export default function SystemSettings({ initialSettings, onUpdateSuccess }) {
                   }
                   className={inputClass}
                 />
+              </div>
+            </div>
+          </section>
+
+          {/* Bank Account Details */}
+          <section className="space-y-5 p-6">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Bank Account Details
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Displayed to customers for policy applications and monthly
+                renewals.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <label htmlFor="bankName" className={labelClass}>
+                  Bank Name
+                </label>
+                <div className="relative">
+                  <FiCreditCard className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="bankName"
+                    placeholder="e.g. Commercial Bank of Ethiopia"
+                    value={formData.bankName || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, bankName: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="bankBranch" className={labelClass}>
+                  Branch
+                </label>
+                <div className="relative">
+                  <FiMapPin className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="bankBranch"
+                    placeholder="e.g. Main Branch"
+                    value={formData.bankBranch || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, bankBranch: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="bankAccountName" className={labelClass}>
+                  Account Name
+                </label>
+                <div className="relative">
+                  <FiUser className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="bankAccountName"
+                    placeholder="e.g. InsureMed Health Insurance"
+                    value={formData.bankAccountName || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        bankAccountName: e.target.value,
+                      })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="bankAccountNumber" className={labelClass}>
+                  Account Number
+                </label>
+                <div className="relative">
+                  <FiHash className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="bankAccountNumber"
+                    placeholder="e.g. 1000123456789"
+                    value={formData.bankAccountNumber || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        bankAccountNumber: e.target.value,
+                      })
+                    }
+                    className={inputClass}
+                  />
+                </div>
               </div>
             </div>
           </section>

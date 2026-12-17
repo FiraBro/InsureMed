@@ -20,6 +20,7 @@ import {
 } from "../validators/policyValidator.js";
 
 import { handleValidation } from "../utils/handleValidation.js";
+import upload from "../middlewares/upload.js";
 
 const router = express.Router();
 
@@ -32,6 +33,7 @@ router.get("/my", protect, getMyPolicies);
 router.post(
   "/:id/renew",
   protect,
+  upload.single("receipt"),
   requestRenewalValidator,
   handleValidation,
   requestPolicyRenewal

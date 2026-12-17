@@ -2,6 +2,104 @@ import Policy from "../models/policy.js";
 import AppError from "../utils/AppError.js";
 import mongoose from "mongoose";
 import InsurancePlan from "../models/plan.js";
+
+const ALREADY_PAID_MESSAGE =
+  "Your payment for this month has already been received. Your next renewal will be available after your current payment period expires.";
+
+function addMonths(dateInput, months) {
+  const base = new Date(dateInput);
+  if (Number.isNaN(base.getTime())) return null;
+  const targetMonth = base.getMonth() + months;
+  const result = new Date(base);
+  result.setDate(1);
+  result.setMonth(targetMonth);
+  const maxDay = new Date(
+    result.getFullYear(),
+    result.getMonth() + 1,
+    0
+  ).getDate();
+  result.setDate(Math.min(base.getDate(), maxDay));
+  return result;
+}
+
+export function getPaidPeriodEnd(policy) {
+  if (policy?.currentPeriodEnd) {
+    const parsed = new Date(policy.currentPeriodEnd);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+
+  const verifiedRenewals = (policy?.renewalHistory || []).filter(
+    (r) => r.paymentStatus === "verified" && (r.periodEnd || r.newEndDate)
+  );
+  if (verifiedRenewals.length > 0) {
+    const latest = verifiedRenewals[verifiedRenewals.length - 1];
+    return new Date(latest.periodEnd || latest.newEndDate);
+  }
+
+  const anchor = policy?.startDate || policy?.createdAt;
+  const paidPeriods = 1 + (policy?.renewalCount || 0);
+  return addMonths(anchor, paidPeriods);
+}
+
+export function getRenewalEligibility(policy, now = new Date()) {
+  const currentPeriodEnd = getPaidPeriodEnd(policy);
+  const hasPending =
+    policy?.status === "pending_renewal" ||
+    policy?.renewalHistory?.some((r) => r.paymentStatus === "pending");
+
+  if (hasPending) {
+    return {
+      eligible: false,
+      reason: "pending_verification",
+      message:
+        "A renewal payment receipt for this period is already pending verification.",
+      currentPeriodEnd,
+    };
+  }
+
+  if (!["active", "expired"].includes(policy?.status)) {
+    return {
+      eligible: false,
+      reason: "ineligible_status",
+      message: "Policy not eligible for renewal",
+      currentPeriodEnd,
+    };
+  }
+
+  if (currentPeriodEnd && now.getTime() < currentPeriodEnd.getTime()) {
+    return {
+      eligible: false,
+      reason: "already_paid",
+      message: ALREADY_PAID_MESSAGE,
+      currentPeriodEnd,
+    };
+  }
+
+  if (policy.status === "expired") {
+    const daysExpired =
+      (now.getTime() - new Date(policy.endDate).getTime()) /
+      (1000 * 60 * 60 * 24);
+    if (daysExpired > 30) {
+      return {
+        eligible: false,
+        reason: "grace_expired",
+        message: "Renewal grace period expired",
+        currentPeriodEnd,
+      };
+    }
+  }
+
+  const periodStart = currentPeriodEnd || now;
+  const periodEnd = addMonths(periodStart, 1);
+  return {
+    eligible: true,
+    reason: "due",
+    currentPeriodEnd,
+    periodStart,
+    periodEnd,
+  };
+}
+
 class PolicyService {
   // ==================================================
   async getMyPolicies(userId, { page = 1, limit = 10, search = "" }) {
@@ -41,8 +139,17 @@ class PolicyService {
       Policy.countDocuments(query),
     ]);
 
+    const enrichedApplications = applications.map((policy) => {
+      const eligibility = getRenewalEligibility(policy);
+      return {
+        ...policy,
+        currentPeriodEnd: eligibility.currentPeriodEnd,
+        renewalEligibility: eligibility,
+      };
+    });
+
     return {
-      applications,
+      applications: enrichedApplications,
       pagination: {
         total: totalRecords,
         page: Number(page),
@@ -137,48 +244,45 @@ class PolicyService {
   // ==================================================
   // USER: REQUEST POLICY RENEWAL (BANK TRANSFER)
   // ==================================================
-  async requestRenewal(policyId, userId, paymentReference) {
+  async requestRenewal(policyId, userId, renewalPayload = {}) {
+    const payload =
+      typeof renewalPayload === "string"
+        ? { paymentReference: renewalPayload }
+        : renewalPayload || {};
+    const { paymentReference, receiptUrl } = payload;
+
     const policy = await Policy.findById(policyId);
 
     if (!policy || policy.isDeleted) {
       throw new AppError("Policy not found", 404);
     }
 
-    if (!["active", "expired"].includes(policy.status)) {
-      throw new AppError("Policy not eligible for renewal", 400);
+    if (policy.userId.toString() !== userId.toString()) {
+      throw new AppError("You are not authorized to renew this policy", 403);
     }
 
-    // Grace period: 30 days after expiry
-    if (policy.status === "expired") {
-      const daysExpired =
-        (Date.now() - new Date(policy.endDate)) / (1000 * 60 * 60 * 24);
-
-      if (daysExpired > 30) {
-        throw new AppError("Renewal grace period expired", 400);
-      }
+    const eligibility = getRenewalEligibility(policy);
+    if (!eligibility.eligible) {
+      throw new AppError(eligibility.message, 400);
     }
 
-    // Prevent duplicate pending renewals
-    const hasPending = policy.renewalHistory?.some(
-      (r) => r.paymentStatus === "pending"
-    );
-
-    if (hasPending) {
-      throw new AppError("A renewal request is already pending", 400);
-    }
-
-    // Calculate new end date (1 year extension)
-    const newEndDate = new Date(policy.endDate);
-    newEndDate.setFullYear(newEndDate.getFullYear() + 1);
+    const currentEnd = policy.endDate ? new Date(policy.endDate) : null;
+    const newEndDate =
+      currentEnd && currentEnd > eligibility.periodEnd
+        ? currentEnd
+        : eligibility.periodEnd;
 
     policy.renewalHistory = policy.renewalHistory || [];
     policy.renewalHistory.push({
       oldEndDate: policy.endDate,
       newEndDate,
+      periodStart: eligibility.periodStart,
+      periodEnd: eligibility.periodEnd,
       premium: policy.premium,
       paymentMethod: "bank_transfer",
       paymentStatus: "pending",
       paymentReference,
+      receiptUrl,
       requestedAt: new Date(),
     });
 
@@ -189,6 +293,10 @@ class PolicyService {
 
     return {
       message: "Renewal request submitted. Awaiting payment verification.",
+      policyNumber: policy.policyNumber,
+      premiumAmount: policy.premium,
+      periodStart: eligibility.periodStart,
+      periodEnd: eligibility.periodEnd,
     };
   }
 
@@ -214,7 +322,12 @@ class PolicyService {
     renewal.approvedAt = new Date();
     renewal.approvedBy = adminId;
 
-    policy.endDate = renewal.newEndDate;
+    const nextPeriodEnd =
+      renewal.periodEnd || addMonths(getPaidPeriodEnd(policy), 1);
+    policy.currentPeriodEnd = nextPeriodEnd;
+    if (!policy.endDate || new Date(policy.endDate) < new Date(nextPeriodEnd)) {
+      policy.endDate = renewal.newEndDate || nextPeriodEnd;
+    }
     policy.status = "active";
     policy.renewalCount = (policy.renewalCount || 0) + 1;
     policy.lastRenewedAt = new Date();

@@ -39,8 +39,29 @@ const policySchema = new mongoose.Schema(
     },
 
     // Renewal info
+    currentPeriodEnd: { type: Date },
     renewalCount: { type: Number, default: 0 },
     lastRenewedAt: { type: Date },
+    renewalHistory: [
+      {
+        oldEndDate: { type: Date },
+        newEndDate: { type: Date },
+        periodStart: { type: Date },
+        periodEnd: { type: Date },
+        premium: { type: Number },
+        paymentMethod: { type: String, default: "bank_transfer" },
+        paymentStatus: {
+          type: String,
+          enum: ["pending", "verified", "rejected"],
+          default: "pending",
+        },
+        paymentReference: { type: String },
+        receiptUrl: { type: String },
+        requestedAt: { type: Date, default: Date.now },
+        approvedAt: { type: Date },
+        approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+      },
+    ],
 
     // Cancellation info
     cancellationReason: { type: String },
