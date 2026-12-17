@@ -18,7 +18,7 @@ import { claimService } from "@/services/claimService";
 export default function ClaimsSubmition() {
   const [formData, setFormData] = useState({
     policyId: "",
-    claimType: "",
+    claimType: "Medical",
     description: "",
     amount: "",
   });
@@ -53,7 +53,12 @@ export default function ClaimsSubmition() {
 
       await claimService.createClaim(data);
       toast.success("Claim filed successfully!");
-      setFormData({ policyId: "", claimType: "", description: "", amount: "" });
+      setFormData({
+        policyId: "",
+        claimType: "Medical",
+        description: "",
+        amount: "",
+      });
       setFile(null);
       setFileName("");
     } catch (err) {
@@ -124,16 +129,7 @@ export default function ClaimsSubmition() {
                         <SelectValue placeholder="Select type..." />
                       </SelectTrigger>
                       <SelectContent>
-                        {[
-                          "Accident",
-                          "Medical",
-                          "Theft",
-                          "Natural Disaster",
-                        ].map((t) => (
-                          <SelectItem key={t} value={t}>
-                            {t}
-                          </SelectItem>
-                        ))}
+                        <SelectItem value="Medical">Medical</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
