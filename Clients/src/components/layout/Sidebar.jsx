@@ -2,6 +2,8 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/stores/authStore";
+import { useSidebarResize } from "@/hooks/useSidebarResize";
+import SidebarResizeHandle from "@/components/layout/SidebarResizeHandle";
 import {
   FiGrid,
   FiUsers,
@@ -66,6 +68,28 @@ const navItems = [
 export default function Sidebar() {
   const navigate = useNavigate();
   const { logout, user } = useAuthStore();
+  const {
+    width,
+    isResizing,
+    startResize,
+    resetWidth,
+    adjustWidth,
+  } = useSidebarResize({
+    storageKey: "insuremed.admin.sidebarWidth",
+    defaultWidth: 288,
+    minWidth: 224,
+    maxWidth: 448,
+  });
+
+  const handleResizeKeys = (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      adjustWidth(-16);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      adjustWidth(16);
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -73,7 +97,16 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="flex flex-col w-72 bg-white border-r border-zinc-200 h-screen sticky top-0 z-50">
+    <aside
+      style={{ width }}
+      className="relative flex h-screen shrink-0 flex-col border-r border-zinc-200 bg-white sticky top-0 z-50"
+    >
+      <SidebarResizeHandle
+        onPointerDown={startResize}
+        onDoubleClick={resetWidth}
+        onKeyDown={handleResizeKeys}
+        className={isResizing ? "bg-blue-500/50" : undefined}
+      />
       {/* Brand Section */}
       <div className="h-20 flex items-center px-6 mb-2">
         <motion.div

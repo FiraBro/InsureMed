@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   FiActivity,
@@ -15,6 +15,8 @@ import {
   FiX,
 } from "react-icons/fi";
 import { useAuthStore } from "@/stores/authStore";
+import { useSidebarResize } from "@/hooks/useSidebarResize";
+import SidebarResizeHandle from "@/components/layout/SidebarResizeHandle";
 import InsuranceChatbot from "@/pages/users/support/Chatbot";
 
 const dashboardLinks = [
@@ -52,11 +54,45 @@ function SidebarLinks({ onNavigate }) {
 
 export default function Dashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 1024px)").matches
+      : true,
+  );
+  const {
+    width: sidebarWidth,
+    isResizing,
+    startResize,
+    resetWidth,
+    adjustWidth,
+  } = useSidebarResize({
+    storageKey: "insuremed.dashboard.sidebarWidth",
+    defaultWidth: 256,
+    minWidth: 208,
+    maxWidth: 420,
+  });
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isTicketConversation = /\/dashboard\/support\/tickets\/[^/]+$/.test(pathname);
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || "Account";
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const handleChange = (event) => setIsDesktopViewport(event.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  const handleResizeKeys = (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      adjustWidth(-16);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      adjustWidth(16);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -109,10 +145,17 @@ export default function Dashboard() {
       )}
 
       <aside
-        className={`fixed bottom-0 left-0 top-16 z-30 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 ${
+        style={{ width: sidebarWidth }}
+        className={`fixed bottom-0 left-0 top-16 z-30 flex flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
+        <SidebarResizeHandle
+          onPointerDown={startResize}
+          onDoubleClick={resetWidth}
+          onKeyDown={handleResizeKeys}
+          className={`hidden lg:block ${isResizing ? "bg-blue-500/50" : ""}`}
+        />
         <nav
           aria-label="Dashboard navigation"
           className="flex-1 space-y-1 overflow-y-auto p-4"
@@ -121,7 +164,10 @@ export default function Dashboard() {
         </nav>
       </aside>
 
-      <main className="min-h-screen pt-16 lg:pl-64">
+      <main
+        className="min-h-screen pt-16"
+        style={isDesktopViewport ? { paddingLeft: sidebarWidth } : undefined}
+      >
         <div className="min-h-[calc(100vh-4rem)] p-4 sm:p-6 lg:p-8">
           <Outlet />
         </div>
