@@ -1,13 +1,4 @@
-import React from "react";
-import {
-  Shield,
-  Mail,
-  Phone,
-  MapPin,
-  Twitter,
-  Linkedin,
-  Facebook,
-} from "lucide-react";
+import { Twitter, Linkedin, Facebook } from "lucide-react";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -26,21 +17,26 @@ const Footer = () => {
             <div className="flex items-center gap-4">
               <a
                 href="https://x.com/FiragosJemal"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow us on X (Twitter)"
                 className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors duration-200"
               >
-                <Twitter className="h-5 w-5" />
+                <Twitter className="h-5 w-5" aria-hidden="true" />
               </a>
               <a
                 href="#"
+                aria-label="Follow us on LinkedIn"
                 className="p-2 text-gray-600 hover:text-blue-700 hover:bg-blue-50 rounded-full transition-colors duration-200"
               >
-                <Linkedin className="h-5 w-5" />
+                <Linkedin className="h-5 w-5" aria-hidden="true" />
               </a>
               <a
                 href="#"
+                aria-label="Follow us on Facebook"
                 className="p-2 text-gray-600 hover:text-blue-800 hover:bg-blue-50 rounded-full transition-colors duration-200"
               >
-                <Facebook className="h-5 w-5" />
+                <Facebook className="h-5 w-5" aria-hidden="true" />
               </a>
             </div>
 
