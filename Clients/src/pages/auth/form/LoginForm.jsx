@@ -22,12 +22,17 @@ export default function LoginForm({
         <form onSubmit={onSubmit} className="space-y-5 w-full mt-6">
           {/* Email */}
           <div className="w-full">
-            <label className="block text-gray-700 font-medium mb-1">
+            <label
+              htmlFor="login-email"
+              className="block text-gray-700 font-medium mb-1"
+            >
               Email
             </label>
             <input
+              id="login-email"
               type="email"
               name="email"
+              autoComplete="email"
               value={formData.email}
               onChange={onChange}
               className="
@@ -47,12 +52,17 @@ export default function LoginForm({
 
           {/* Password */}
           <div className="relative w-full">
-            <label className="block text-gray-700 font-medium mb-1">
+            <label
+              htmlFor="login-password"
+              className="block text-gray-700 font-medium mb-1"
+            >
               Password
             </label>
             <input
+              id="login-password"
               type={showPassword ? "text" : "password"}
               name="password"
+              autoComplete="current-password"
               value={formData.password}
               onChange={onChange}
               className="
@@ -72,6 +82,7 @@ export default function LoginForm({
               type="button"
               variant="ghost"
               size="sm"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword(!showPassword)}
               className="absolute top-1/2 right-3 -translate-y-1/2 px-2 py-1 text-gray-500 hover:text-gray-700"
             >
@@ -91,6 +102,7 @@ export default function LoginForm({
         <p className="text-center text-gray-600 mt-4">
           Don’t have an account?{" "}
           <Button
+            type="button"
             variant="link"
             size="sm"
             onClick={onSwitchToRegister}

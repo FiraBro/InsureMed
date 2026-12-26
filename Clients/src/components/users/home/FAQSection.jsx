@@ -135,10 +135,11 @@ export default function FAQSection() {
               <motion.div
                 key={index}
                 variants={itemVariants}
-                className="border-bottom border-gray-200"
-                style={{ borderBottom: "1px solid #e5e7eb" }}
+                className="border-b border-gray-200"
               >
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setActiveIndex(isOpen ? null : index)}
                   className="w-full py-6 flex items-center justify-between text-left hover:bg-gray-50/50 transition-all px-2 rounded-lg"
                 >
@@ -155,7 +156,7 @@ export default function FAQSection() {
                       isOpen ? "bg-blue-100 text-blue-600" : "text-gray-400"
                     }`}
                   >
-                    <ChevronDown size={20} />
+                    <ChevronDown size={20} aria-hidden="true" />
                   </motion.div>
                 </button>
 
@@ -191,6 +192,7 @@ export default function FAQSection() {
         >
           Still have questions?{" "}
           <button
+            type="button"
             className="text-blue-600 font-semibold hover:underline cursor-pointer"
             onClick={() => navigate("/support")}
           >
