@@ -83,14 +83,15 @@ export default function Topbar() {
       <div className="group relative max-w-xl flex-1" ref={searchRef}>
         <div className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
           {isSearching ? (
-            <FiLoader className="animate-spin text-blue-600" />
+            <FiLoader className="animate-spin text-blue-600" aria-hidden="true" />
           ) : (
-            <FiSearch className="text-slate-400 transition-colors group-focus-within:text-blue-600" />
+            <FiSearch className="text-slate-400 transition-colors group-focus-within:text-blue-600" aria-hidden="true" />
           )}
         </div>
 
         <Input
           type="text"
+          aria-label="Search policies, users, and claims"
           placeholder="Search everything... (Policies, Users, Claims)"
           className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-14 text-sm shadow-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus-visible:ring-2 focus-visible:ring-blue-500/20"
           onChange={(e) => {
@@ -100,7 +101,10 @@ export default function Topbar() {
           onFocus={() => setShowResults(true)}
         />
 
-        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 select-none items-center gap-0.5 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-[11px] font-medium text-slate-400 md:flex">
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 select-none items-center gap-0.5 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-[11px] font-medium text-slate-400 md:flex"
+        >
           <FiCommand className="h-3 w-3" />K
         </kbd>
 
