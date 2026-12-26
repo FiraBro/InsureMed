@@ -1,13 +1,10 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { useAuthStore } from "@/stores/authStore";
 import {
   FiGrid,
   FiUsers,
   FiCheckCircle,
   FiActivity,
-  FiLogOut,
   FiChevronRight,
   FiBriefcase, // For Policies
   FiPlusCircle, // For Create Plan
@@ -64,14 +61,6 @@ const navItems = [
 ];
 
 export default function Sidebar() {
-  const navigate = useNavigate();
-  const { logout, user } = useAuthStore();
-
-  const handleLogout = async () => {
-    await logout();
-    navigate("/auth");
-  };
-
   return (
     <aside className="flex flex-col w-72 bg-white border-r border-zinc-200 h-screen sticky top-0 z-50">
       {/* Brand Section */}
@@ -84,7 +73,7 @@ export default function Sidebar() {
           <Link to="/" className="flex items-center gap-3 select-none">
             <img
               src="/logo.png"
-              alt="NeuralSure"
+              alt="OHIMS"
               className="h-12 w-auto object-contain"
             />
           </Link>
@@ -92,7 +81,10 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <div className="flex-1 px-4 overflow-y-auto custom-scrollbar">
+      <nav
+        aria-label="Admin navigation"
+        className="flex-1 px-4 overflow-y-auto custom-scrollbar"
+      >
         {navItems.map((group, idx) => (
           <div key={idx} className="mb-6">
             <h3 className="px-4 mb-2 text-[10px] font-bold text-zinc-400 uppercase tracking-[0.2em]">
@@ -141,7 +133,7 @@ export default function Sidebar() {
             </div>
           </div>
         ))}
-      </div>
+      </nav>
 
       {/* Profile Section */}
     </aside>
