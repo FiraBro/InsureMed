@@ -133,7 +133,7 @@ export default function FAQSection() {
             const isOpen = activeIndex === index;
             return (
               <motion.div
-                key={index}
+                key={faq.question}
                 variants={itemVariants}
                 className="border-b border-gray-200"
               >
@@ -141,7 +141,7 @@ export default function FAQSection() {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setActiveIndex(isOpen ? null : index)}
-                  className="w-full py-6 flex items-center justify-between text-left hover:bg-gray-50/50 transition-all px-2 rounded-lg"
+                  className="w-full py-6 flex items-center justify-between text-left hover:bg-gray-50/50 transition-all px-2 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <span
                     className={`text-lg transition-colors duration-300 ${
@@ -194,7 +194,7 @@ export default function FAQSection() {
           <button
             type="button"
             className="text-blue-600 font-semibold hover:underline cursor-pointer"
-            onClick={() => navigate("/support")}
+            onClick={() => navigate("/dashboard/support")}
           >
             Contact our support team
           </button>

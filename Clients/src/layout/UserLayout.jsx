@@ -9,8 +9,8 @@ export default function Layout() {
     <div className="flex flex-col min-h-screen">
       <Navbar />
 
-      {/* Main content area with margin top */}
-      <main className="flex-grow mt-16">
+      {/* Main content area offset to match fixed h-20 navbar */}
+      <main className="flex-grow mt-20">
         <PageTransition>
           <Outlet />
         </PageTransition>

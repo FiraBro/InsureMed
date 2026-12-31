@@ -49,18 +49,23 @@ export default function HowItWorks() {
         </motion.p>
 
         {/* Steps */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {steps.map((step, index) => (
             <motion.div
-              key={index}
+              key={step.title}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.2 }}
+              transition={{ duration: 0.6, delay: index * 0.15 }}
               viewport={{ once: true }}
+              className="h-full"
             >
-              <Card className="shadow-lg hover:shadow-xl transition-all duration-300 rounded-2xl border border-gray-200">
-                <CardContent className="p-8 space-y-6">
-                  <div className="flex justify-center">{step.icon}</div>
+              <Card className="relative h-full bg-white shadow-md hover:shadow-xl transition-all duration-300 rounded-2xl border border-gray-200">
+                <CardContent className="p-8 space-y-5 flex flex-col items-center">
+                  <span className="text-xs font-bold tracking-widest text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                    STEP {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <div className="flex justify-center pt-1">{step.icon}</div>
 
                   <h3 className="text-xl font-semibold text-gray-900">
                     {step.title}

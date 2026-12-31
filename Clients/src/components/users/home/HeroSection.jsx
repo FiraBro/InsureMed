@@ -14,7 +14,7 @@ export default function HeroSection() {
       : "/dashboard/plans";
 
   return (
-    <section className="w-full min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-6">
+    <section className="w-full min-h-[calc(100vh-5rem)] flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 px-6 py-20">
       <div className="max-w-3xl text-center">
         {/* Headline - Updated to focus on Insurance Management */}
         <motion.h1
@@ -39,20 +39,29 @@ export default function HeroSection() {
 
         {/* Buttons */}
         <motion.div
-          className="mt-8 flex flex-col md:flex-row items-center justify-center gap-4"
+          className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6, duration: 0.8 }}
         >
-          <Link to={ctaPath}>
+          <Link to={ctaPath} className="w-full sm:w-auto">
             <Button
               size="lg"
-              className="px-8 flex items-center gap-2 w-full md:w-auto cursor-pointer"
+              className="px-8 flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer"
             >
               {isLoggedIn ? "Explore Insurance Plans" : "Login / Register"}{" "}
               <FiArrowRight />
             </Button>
           </Link>
+          <a href="#insurance-plans" className="w-full sm:w-auto">
+            <Button
+              variant="outline"
+              size="lg"
+              className="px-8 w-full sm:w-auto border-blue-600 text-blue-700 bg-white/80 hover:bg-white cursor-pointer"
+            >
+              View Plans
+            </Button>
+          </a>
         </motion.div>
       </div>
     </section>

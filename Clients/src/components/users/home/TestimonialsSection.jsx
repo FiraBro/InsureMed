@@ -97,26 +97,40 @@ export default function TestimonialsCarousel() {
           {/* Minimal Controls */}
           <div className="flex justify-center items-center gap-12 mt-12">
             <button
+              type="button"
               onClick={prev}
-              className="p-3 text-gray-400 hover:text-blue-600 transition-colors"
+              aria-label="Previous testimonial"
+              className="p-3 rounded-full text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <ArrowLeft size={28} />
             </button>
 
-            <div className="flex gap-2">
-              {testimonials.map((_, i) => (
-                <div
-                  key={i}
-                  className={`h-1.5 transition-all duration-300 rounded-full ${
-                    index === i ? "w-8 bg-blue-600" : "w-2 bg-gray-200"
+            <div className="flex gap-2" role="tablist" aria-label="Choose testimonial">
+              {testimonials.map((item, i) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === i}
+                  aria-label={`View testimonial from ${item.name}`}
+                  onClick={() => {
+                    setDirection(i > index ? 1 : -1);
+                    setIndex(i);
+                  }}
+                  className={`h-2 transition-all duration-300 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    index === i
+                      ? "w-8 bg-blue-600"
+                      : "w-2 bg-gray-200 hover:bg-gray-300"
                   }`}
                 />
               ))}
             </div>
 
             <button
+              type="button"
               onClick={next}
-              className="p-3 text-gray-400 hover:text-blue-600 transition-colors"
+              aria-label="Next testimonial"
+              className="p-3 rounded-full text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <ArrowRight size={28} />
             </button>
