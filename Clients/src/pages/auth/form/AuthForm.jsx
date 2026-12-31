@@ -88,15 +88,17 @@ export default function AuthForm() {
     setIsLoading(true);
     try {
       const payload = {
-        fullName: formData.fullName,
-        email: formData.email,
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
         password: formData.password,
         passwordConfirm: formData.passwordConfirm,
-        phone: formData.phone,
+        phone: formData.phone.trim(),
         dateOfBirth: formData.dateOfBirth,
         address: formData.address,
-        gender: formData.gender,
       };
+      if (["male", "female", "other"].includes(formData.gender)) {
+        payload.gender = formData.gender;
+      }
 
       const result = await register(payload);
 
