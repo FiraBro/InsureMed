@@ -1,6 +1,5 @@
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import { useAuthStore } from "@/stores/authStore";
 import { useSidebarResize } from "@/hooks/useSidebarResize";
 import SidebarResizeHandle from "@/components/layout/SidebarResizeHandle";
