@@ -5,6 +5,11 @@ import AccountStep from "./AccountStep";
 import PersonalInfoStep from "./PersonalInfoStep";
 import AddressStep from "./AddressStep";
 import { Button } from "@/components/ui/button";
+import {
+  STEP_FIELDS,
+  validateAllRegisterFields,
+  validateRegisterStep,
+} from "./registerValidation";
 
 const steps = ["Account Details", "Personal Info", "Address"];
 
@@ -19,25 +24,40 @@ export default function RegisterForm({
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [touched, setTouched] = useState({});
+
+  const errors = validateAllRegisterFields(formData);
+
+  const handleFieldChange = (e) => {
+    const { name } = e.target;
+    if (name) {
+      setTouched((prev) => ({ ...prev, [name]: true }));
+    }
+    onChange(e);
+  };
+
+  const handleFieldBlur = (e) => {
+    const { name } = e.target;
+    if (name) {
+      setTouched((prev) => ({ ...prev, [name]: true }));
+    }
+  };
 
   const validateCurrentStep = () => {
-    if (activeStep === 0) {
-      if (!formData.fullName.trim()) {
-        toast.error("Please enter your full name");
-        return false;
-      }
-      if (!formData.email.trim()) {
-        toast.error("Please enter your email");
-        return false;
-      }
-      if (!formData.password.trim()) {
-        toast.error("Please enter a password");
-        return false;
-      }
-      if (formData.password !== formData.passwordConfirm) {
-        toast.error("Passwords do not match");
-        return false;
-      }
+    const stepFields = STEP_FIELDS[activeStep] || [];
+    if (stepFields.length > 0) {
+      setTouched((prev) => {
+        const next = { ...prev };
+        for (const field of stepFields) next[field] = true;
+        return next;
+      });
+    }
+
+    const stepErrors = validateRegisterStep(activeStep, formData);
+    const firstError = Object.values(stepErrors)[0];
+    if (firstError) {
+      toast.error(firstError);
+      return false;
     }
     return true;
   };
@@ -64,7 +84,7 @@ export default function RegisterForm({
         <StepIndicator steps={steps} activeStep={activeStep} />
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white">
+      <form onSubmit={handleSubmit} noValidate className="bg-white">
         {/* 2. Standardized Grid Container for Steps 
             We wrap the steps in a div that forces a 2-column layout on desktop
         */}
@@ -73,7 +93,10 @@ export default function RegisterForm({
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <AccountStep
                 formData={formData}
-                onChange={onChange}
+                onChange={handleFieldChange}
+                onBlur={handleFieldBlur}
+                errors={errors}
+                touched={touched}
                 showPassword={showPassword}
                 setShowPassword={setShowPassword}
                 showConfirmPassword={showConfirmPassword}
@@ -84,7 +107,13 @@ export default function RegisterForm({
 
           {activeStep === 1 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-              <PersonalInfoStep formData={formData} onChange={onChange} />
+              <PersonalInfoStep
+                formData={formData}
+                onChange={handleFieldChange}
+                onBlur={handleFieldBlur}
+                errors={errors}
+                touched={touched}
+              />
             </div>
           )}
 
@@ -92,7 +121,7 @@ export default function RegisterForm({
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <AddressStep
                 formData={formData}
-                onChange={onChange}
+                onChange={handleFieldChange}
                 acceptTerms={acceptTerms}
                 onAcceptTermsChange={setAcceptTerms}
               />
