@@ -1,21 +1,39 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function PersonalInfoStep({ formData, onChange }) {
+export default function PersonalInfoStep({
+  formData,
+  onChange,
+  onBlur,
+  errors = {},
+  touched = {},
+}) {
+  const showError = (field) => Boolean(touched[field] && errors[field]);
+  const inputBaseClass =
+    "h-12 border-gray-300 focus:border-gray-900 focus:ring-gray-900";
+  const inputErrorClass =
+    "border-red-500 focus:border-red-500 focus:ring-red-500";
+
   return (
     <div className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="phone" className="text-sm font-medium text-gray-700">
-          Phone Number
+          Phone Number *
         </Label>
         <Input
           id="phone"
           name="phone"
           value={formData.phone}
           onChange={onChange}
-          placeholder="+1 (555) 000-0000"
-          className="h-12 border-gray-300 focus:border-gray-900 focus:ring-gray-900"
+          onBlur={onBlur}
+          placeholder="+251911223344 or 0911223344"
+          aria-invalid={showError("phone")}
+          className={`${inputBaseClass} ${showError("phone") ? inputErrorClass : ""}`}
+          required
         />
+        {showError("phone") && (
+          <p className="text-xs text-red-600">{errors.phone}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -24,7 +42,7 @@ export default function PersonalInfoStep({ formData, onChange }) {
             htmlFor="dateOfBirth"
             className="text-sm font-medium text-gray-700"
           >
-            Date of Birth
+            Date of Birth *
           </Label>
           <Input
             id="dateOfBirth"
@@ -32,8 +50,14 @@ export default function PersonalInfoStep({ formData, onChange }) {
             type="date"
             value={formData.dateOfBirth}
             onChange={onChange}
-            className="h-12 border-gray-300 focus:border-gray-900 focus:ring-gray-900"
+            onBlur={onBlur}
+            aria-invalid={showError("dateOfBirth")}
+            className={`${inputBaseClass} ${showError("dateOfBirth") ? inputErrorClass : ""}`}
+            required
           />
+          {showError("dateOfBirth") && (
+            <p className="text-xs text-red-600">{errors.dateOfBirth}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="gender" className="text-sm font-medium text-gray-700">
