@@ -1,0 +1,6 @@
+# Local-only override: host port 3000 is occupied by a local PostgreSQL service,
+# so the frontend is published on 3100 instead. Not intended for commits.
+services:
+  client:
+    ports: !override
+      - "3100:5173"
